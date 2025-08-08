@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>30-Day Challenge Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+        <h1 class="text-2xl font-bold text-center text-gray-800 mb-4">30-Day Challenge Tracker</h1>
+        <p class="text-center text-gray-600 mb-6">Track your progress daily! Check off each day as you complete your challenge.</p>
+        <div id="tracker" class="grid grid-cols-5 gap-2 mb-6"></div>
+        <div class="flex justify-between">
+            <button id="resetButton" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Reset Progress</button>
+            <p class="text-gray-600">Completed: <span id="completedDays">0</span>/30</p>
+        </div>
+    </div>
+
+    <script>
+        const affirmations = [
+            "You're making amazing progress!",
+            "Keep going—you’re stronger than you think.",
+            "One day at a time. You’ve got this.",
+            "Healing is happening, even in small steps.",
+            "You are showing up for yourself—be proud."
+        ];
+
+        function loadProgress() {
+            const progress = JSON.parse(localStorage.getItem('challengeProgress')) || Array(30).fill(false);
+            return progress;
+        }
+
+        function saveProgress(progress) {
+            localStorage.setItem('challengeProgress', JSON.stringify(progress));
+        }
+
+        function updateCompletedDays(progress) {
+            const completed = progress.filter(day => day).length;
+            document.getElementById('completedDays').textContent = completed;
+        }
+
+        function showAffirmation() {
+            const message = affirmations[Math.floor(Math.random() * affirmations.length)];
+            alert(message);
+        }
+
+        function renderTracker() {
+            const tracker = document.getElementById('tracker');
+            const progress = loadProgress();
+            tracker.innerHTML = '';
+
+            for (let i = 0; i < 30; i++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = `w-12 h-12 flex items-center justify-center rounded-full cursor-pointer ${progress[i] ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-600'}`;
+                dayDiv.textContent = i + 1;
+                dayDiv.addEventListener('click', () => {
+                    progress[i] = !progress[i];
+                    saveProgress(progress);
+                    renderTracker();
+                    updateCompletedDays(progress);
+                    if (progress[i]) showAffirmation();
+                });
+                tracker.appendChild(dayDiv);
+            }
+            updateCompletedDays(progress);
+        }
+
+        document.getElementById('resetButton').addEventListener('click', () => {
+            const progress = Array(30).fill(false);
+            saveProgress(progress);
+            renderTracker();
+        });
+
+        renderTracker();
+    </script>
+</body>
+</html>
